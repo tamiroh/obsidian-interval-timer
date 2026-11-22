@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { AudioOutput } from "./audio-output";
-import { FlashOverlay } from "./flash-overlay";
+import { FlashOverlay } from "./obsidian-flash-overlay";
 import { FocusBgm } from "./focus-bgm";
 import { FocusTickSound } from "./focus-tick-sound";
 import { TimeUpSound } from "./time-up-sound";
@@ -57,13 +57,7 @@ export class IntervalTimerHost {
 
 	private readonly timeUpSound = new TimeUpSound(this.audioOutput);
 
-	private readonly flashOverlay = new FlashOverlay({
-		onClick: () => {
-			if (this.intervalTimer.predictTouch() === "next") {
-				this.intervalTimer.touch();
-			}
-		},
-	});
+	private readonly flashOverlay = new FlashOverlay();
 
 	private readonly unsubscribeSettings;
 
