@@ -61,7 +61,9 @@ const getFocusedRetimeInput = async (
 	container: HTMLElement,
 ): Promise<HTMLInputElement> => {
 	const input = getRetimeInput(container);
-	await waitFor(() => expect(input).toHaveFocus());
+	await waitFor(() => {
+		expect(input).toHaveFocus();
+	});
 	return input;
 };
 
@@ -108,11 +110,11 @@ describe("Popover", () => {
 		popover.update(t.time(7, 5), "focus", "initialized");
 
 		// Assert
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByTestId("popover-clock-time"),
-			).toHaveTextContent("07:05"),
-		);
+			).toHaveTextContent("07:05");
+		});
 	});
 
 	it("visualizes the remaining proportion", async () => {
@@ -126,13 +128,13 @@ describe("Popover", () => {
 		popover.update(t.time(15, 0), "focus", "running");
 
 		// Assert
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByTestId(
 					"popover-clock-value",
 				) as unknown as SVGElement,
-			).toHaveStyle({ strokeDashoffset: "-40" }),
-		);
+			).toHaveStyle({ strokeDashoffset: "-40" });
+		});
 	});
 
 	it("shows a negative sign and drains the ring while counting past zero", async () => {
@@ -145,11 +147,11 @@ describe("Popover", () => {
 		popover.update(t.neg(t.time(0, 5)), "focus", "running");
 
 		// Assert
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByTestId("popover-clock-time"),
-			).toHaveTextContent("-00:05"),
-		);
+			).toHaveTextContent("-00:05");
+		});
 		expect(within(el).getByTestId("popover-clock-time")).toHaveClass(
 			"interval-timer-popover-clock-time-negative",
 		);
@@ -185,11 +187,11 @@ describe("Popover", () => {
 		popover.update(t.time(5, 0), "shortBreak", "paused");
 
 		// Assert
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(within(el).getByRole("group")).toHaveClass(
 				"interval-timer-popover-break",
-			),
-		);
+			);
+		});
 	});
 
 	it("shows only the break state in the task area during a break", async () => {
@@ -202,9 +204,9 @@ describe("Popover", () => {
 		popover.update(t.time(5, 0), "shortBreak", "initialized");
 
 		// Assert
-		await waitFor(() =>
-			expect(within(el).getByText(/^Break time$/)).toBeInTheDocument(),
-		);
+		await waitFor(() => {
+			expect(within(el).getByText(/^Break time$/)).toBeInTheDocument();
+		});
 	});
 
 	it("shows progress toward the next long break", async () => {
@@ -272,11 +274,11 @@ describe("Popover", () => {
 		const intervalTimer = createIntervalTimer();
 		const resetSpy = vi.spyOn(intervalTimer, "resetIntervalsSet");
 		popover.enableActions(intervalTimer);
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByRole("button", { name: "Start" }),
-			).toBeEnabled(),
-		);
+			).toBeEnabled();
+		});
 		const resetButton = within(el).queryByRole("button", {
 			name: "Reset set",
 		});
@@ -301,7 +303,9 @@ describe("Popover", () => {
 		const intervalTimer = createIntervalTimer();
 		const start = within(el).getByRole("button", { name: "Start" });
 		popover.enableActions(intervalTimer);
-		await waitFor(() => expect(start).toBeEnabled());
+		await waitFor(() => {
+			expect(start).toBeEnabled();
+		});
 
 		// Act
 		await user.click(start);
@@ -320,7 +324,9 @@ describe("Popover", () => {
 		const intervalTimer = createIntervalTimer();
 		popover.enableActions(intervalTimer);
 		const start = within(el).getByRole("button", { name: "Start" });
-		await waitFor(() => expect(start).toBeEnabled());
+		await waitFor(() => {
+			expect(start).toBeEnabled();
+		});
 
 		// Act
 		await user.click(start);
@@ -339,7 +345,9 @@ describe("Popover", () => {
 		const intervalTimer = createIntervalTimer();
 		popover.enableActions(intervalTimer);
 		const start = within(el).getByRole("button", { name: "Start" });
-		await waitFor(() => expect(start).toBeEnabled());
+		await waitFor(() => {
+			expect(start).toBeEnabled();
+		});
 
 		// Act
 		await user.click(start);
@@ -600,11 +608,11 @@ describe("Popover", () => {
 		const popover = await createPopover(el);
 		const intervalTimer = createIntervalTimer();
 		popover.enableActions(intervalTimer);
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByRole("button", { name: "00" }),
-			).toBeEnabled(),
-		);
+			).toBeEnabled();
+		});
 
 		// Act
 		await user.click(within(el).getByRole("button", { name: "00" }));
