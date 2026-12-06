@@ -4,7 +4,7 @@ import { Markdown } from "./markdown";
 export class TaskManagementFile extends Markdown {
 	public toIncremented(
 		taskName: string,
-		occurrence = 1,
+		occurrence: number,
 	): TaskManagementFile | null {
 		const target = this.find(taskName, occurrence);
 		if (target == null) {
