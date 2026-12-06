@@ -19,6 +19,7 @@ export type IncrementTrackedTaskResult = Result<
 export type TaskReference = {
 	name: string;
 	path: string;
+	occurrence: number;
 };
 
 export class TaskTracker {
@@ -47,6 +48,7 @@ export class TaskTracker {
 	public trackTask(task: TaskReference): void {
 		this.keyValueStore.set("current-task-name", task.name);
 		this.keyValueStore.set("current-task-path", task.path);
+		this.keyValueStore.set("current-task-occurrence", task.occurrence);
 	}
 
 	public getTaskNameFromActiveLine(): string | null {
@@ -65,16 +67,20 @@ export class TaskTracker {
 		return taskLineOnCursor.taskName;
 	}
 
-	public async incrementTrackedTask(): Promise<IncrementTrackedTaskResult> {
-		const name = this.keyValueStore.get("current-task-name")?.as("string");
-		const filePath = this.keyValueStore
-			.get("current-task-path")
-			?.as("string");
-		if (isBlank(name) || isBlank(filePath)) {
-			return err("tracked_task_not_found");
-		}
+	public getTrackedTask(): TaskReference | null {
+		const name = this.getTrackedTaskName();
+		const path = this.keyValueStore.get("current-task-path")?.as("string");
+		if (isBlank(name) || isBlank(path)) return null;
+		const occurrence =
+			this.keyValueStore.get("current-task-occurrence")?.as("number") ??
+			1;
+		return { name, path, occurrence };
+	}
 
-		const file = this.app.vault.getFileByPath(filePath);
+	public async incrementTrackedTask(): Promise<IncrementTrackedTaskResult> {
+		const task = this.getTrackedTask();
+		if (!task) return err("tracked_task_not_found");
+		const file = this.app.vault.getFileByPath(task.path);
 		if (file === null) {
 			return err("tracked_file_not_found");
 		}
@@ -82,7 +88,8 @@ export class TaskTracker {
 		let result: IncrementTrackedTaskResult = err("task_not_found");
 		await this.app.vault.process(file, (content) => {
 			const incremented = new TaskManagementFile(content).toIncremented(
-				name,
+				task.name,
+				task.occurrence,
 			);
 			if (!incremented) return content;
 
@@ -96,6 +103,7 @@ export class TaskTracker {
 	public untrack(): void {
 		this.keyValueStore.delete("current-task-name");
 		this.keyValueStore.delete("current-task-path");
+		this.keyValueStore.delete("current-task-occurrence");
 	}
 
 	public getTrackedTaskName(): string | null {
@@ -111,9 +119,16 @@ export class TaskTracker {
 		const path = this.app.workspace.getActiveFile()?.path;
 		if (isBlank(path)) return err("active_file_not_found");
 
-		const name = this.getTaskNameFromActiveLine();
+		const editor = this.app.workspace.activeEditor?.editor;
+		if (!editor) return err("task_not_found");
+		const line = editor.getCursor().line;
+		const name = TaskLine.from(editor.getLine(line))?.taskName;
 		if (isBlank(name)) return err("task_not_found");
 
-		return ok({ name, path });
+		const occurrence = new TaskManagementFile(
+			editor.getValue(),
+		).getOccurrence(name, line);
+		if (occurrence === null) return err("task_not_found");
+		return ok({ name, path, occurrence });
 	}
 }
