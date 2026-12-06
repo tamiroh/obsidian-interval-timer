@@ -62,6 +62,7 @@ const buildDecorations = (
 			const match = markdown.find(
 				trackedTask.name,
 				trackedTask.occurrence,
+				trackedTask.progress,
 			);
 			if (match) {
 				const line = view.state.doc.line(match.index + 1);

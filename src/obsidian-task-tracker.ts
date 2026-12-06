@@ -20,6 +20,7 @@ export type TaskReference = {
 	name: string;
 	path: string;
 	occurrence: number;
+	progress: string | null;
 };
 
 export class TaskTracker {
@@ -49,6 +50,7 @@ export class TaskTracker {
 		this.keyValueStore.set("current-task-name", task.name);
 		this.keyValueStore.set("current-task-path", task.path);
 		this.keyValueStore.set("current-task-occurrence", task.occurrence);
+		this.keyValueStore.set("current-task-progress", task.progress);
 	}
 
 	public getTaskNameFromActiveLine(): string | null {
@@ -74,7 +76,10 @@ export class TaskTracker {
 		const occurrence =
 			this.keyValueStore.get("current-task-occurrence")?.as("number") ??
 			1;
-		return { name, path, occurrence };
+		const progress =
+			this.keyValueStore.get("current-task-progress")?.as("string") ??
+			null;
+		return { name, path, occurrence, progress };
 	}
 
 	public async incrementTrackedTask(): Promise<IncrementTrackedTaskResult> {
@@ -90,6 +95,7 @@ export class TaskTracker {
 			const incremented = new TaskManagementFile(content).toIncremented(
 				task.name,
 				task.occurrence,
+				task.progress,
 			);
 			if (!incremented) return content;
 
@@ -104,6 +110,7 @@ export class TaskTracker {
 		this.keyValueStore.delete("current-task-name");
 		this.keyValueStore.delete("current-task-path");
 		this.keyValueStore.delete("current-task-occurrence");
+		this.keyValueStore.delete("current-task-progress");
 	}
 
 	public getTrackedTaskName(): string | null {
@@ -122,13 +129,15 @@ export class TaskTracker {
 		const editor = this.app.workspace.activeEditor?.editor;
 		if (!editor) return err("task_not_found");
 		const line = editor.getCursor().line;
-		const name = TaskLine.from(editor.getLine(line))?.taskName;
-		if (isBlank(name)) return err("task_not_found");
+		const taskLine = TaskLine.from(editor.getLine(line));
+		if (!taskLine || isBlank(taskLine.taskName))
+			return err("task_not_found");
 
+		const name = taskLine.taskName;
 		const occurrence = new TaskManagementFile(
 			editor.getValue(),
 		).getOccurrence(name, line);
 		if (occurrence === null) return err("task_not_found");
-		return ok({ name, path, occurrence });
+		return ok({ name, path, occurrence, progress: taskLine.progressText });
 	}
 }

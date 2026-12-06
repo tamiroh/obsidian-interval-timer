@@ -5,8 +5,9 @@ export class TaskManagementFile extends Markdown {
 	public toIncremented(
 		taskName: string,
 		occurrence: number,
+		expectedProgress?: string | null,
 	): TaskManagementFile | null {
-		const target = this.find(taskName, occurrence);
+		const target = this.find(taskName, occurrence, expectedProgress);
 		if (target == null) {
 			return null;
 		}
@@ -34,9 +35,16 @@ export class TaskManagementFile extends Markdown {
 	public find(
 		taskName: string,
 		occurrence: number,
+		expectedProgress?: string | null,
 	): { index: number; taskLine: TaskLine } | null {
 		for (const match of this.matches(taskName)) {
-			if (match.occurrence === occurrence) return match;
+			if (match.occurrence !== occurrence) continue;
+			if (
+				expectedProgress != null &&
+				match.taskLine.progressText !== expectedProgress
+			)
+				return null;
+			return match;
 		}
 		return null;
 	}
