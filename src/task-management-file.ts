@@ -1,13 +1,15 @@
 import { TaskLine } from "./task-line";
 import { Markdown } from "./markdown";
 
+export type TaskLocator = {
+	name: string;
+	occurrence: number;
+	progress: string | null;
+};
+
 export class TaskManagementFile extends Markdown {
-	public toIncremented(
-		taskName: string,
-		occurrence: number,
-		expectedProgress?: string | null,
-	): TaskManagementFile | null {
-		const target = this.find(taskName, occurrence, expectedProgress);
+	public toIncremented(locator: TaskLocator): TaskManagementFile | null {
+		const target = this.find(locator);
 		if (target == null) {
 			return null;
 		}
@@ -32,17 +34,14 @@ export class TaskManagementFile extends Markdown {
 		return null;
 	}
 
-	public find(
-		taskName: string,
-		occurrence: number,
-		expectedProgress?: string | null,
-	): { index: number; taskLine: TaskLine } | null {
-		for (const match of this.matches(taskName)) {
+	public find({
+		name,
+		occurrence,
+		progress,
+	}: TaskLocator): { index: number; taskLine: TaskLine } | null {
+		for (const match of this.matches(name)) {
 			if (match.occurrence !== occurrence) continue;
-			if (
-				expectedProgress != null &&
-				match.taskLine.progressText !== expectedProgress
-			)
+			if (progress != null && match.taskLine.progressText !== progress)
 				return null;
 			return match;
 		}

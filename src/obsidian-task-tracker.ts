@@ -1,6 +1,6 @@
 import type { App } from "obsidian";
 import { type KeyValueStore } from "./key-value-store";
-import { TaskManagementFile } from "./task-management-file";
+import { type TaskLocator, TaskManagementFile } from "./task-management-file";
 import { TaskLine } from "./task-line";
 import { Markdown } from "./markdown";
 import { err, ok, type Result } from "./result";
@@ -16,11 +16,8 @@ export type IncrementTrackedTaskResult = Result<
 	"tracked_task_not_found" | "tracked_file_not_found" | "task_not_found"
 >;
 
-export type TaskReference = {
-	name: string;
+export type TaskReference = TaskLocator & {
 	path: string;
-	occurrence: number;
-	progress: string | null;
 };
 
 export class TaskTracker {
@@ -93,9 +90,7 @@ export class TaskTracker {
 		let result: IncrementTrackedTaskResult = err("task_not_found");
 		await this.app.vault.process(file, (content) => {
 			const incremented = new TaskManagementFile(content).toIncremented(
-				task.name,
-				task.occurrence,
-				task.progress,
+				task,
 			);
 			if (!incremented) return content;
 

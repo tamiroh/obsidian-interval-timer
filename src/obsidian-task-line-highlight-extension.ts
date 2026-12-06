@@ -59,11 +59,7 @@ const buildDecorations = (
 			view.state.field(editorInfoField, false)?.file?.path ===
 			trackedTask.path
 		) {
-			const match = markdown.find(
-				trackedTask.name,
-				trackedTask.occurrence,
-				trackedTask.progress,
-			);
+			const match = markdown.find(trackedTask);
 			if (match) {
 				const line = view.state.doc.line(match.index + 1);
 				builder.add(line.from, line.from, taskLineHighlightDecoration);
