@@ -10,8 +10,9 @@ import {
 	WidgetType,
 } from "@codemirror/view";
 import { TaskLine } from "./task-line";
-import { type TaskTracker } from "./obsidian-task-tracker";
-import { Markdown } from "./markdown";
+import { editorInfoField } from "obsidian";
+import { type TaskReference, type TaskTracker } from "./obsidian-task-tracker";
+import { TaskManagementFile } from "./task-management-file";
 
 const createTaskLineHighlightDecoration = (isTracking: boolean): Decoration =>
 	Decoration.line({
@@ -39,7 +40,7 @@ const startTaskButtonDecoration = Decoration.widget({
 
 const buildDecorations = (
 	view: EditorView,
-	trackedTaskName: string | null,
+	trackedTask: TaskReference | null,
 	isHighlightEnabled: boolean,
 ): DecorationSet => {
 	const builder = new RangeSetBuilder<Decoration>();
@@ -49,24 +50,22 @@ const buildDecorations = (
 	}
 
 	const taskLineHighlightDecoration = createTaskLineHighlightDecoration(
-		trackedTaskName !== null,
+		trackedTask !== null,
 	);
-	const markdown = new Markdown(view.state.doc.toString());
+	const markdown = new TaskManagementFile(view.state.doc.toString());
 
-	if (trackedTaskName !== null) {
-		for (
-			let lineNumber = 1;
-			lineNumber <= view.state.doc.lines;
-			lineNumber += 1
+	if (trackedTask !== null) {
+		if (
+			view.state.field(editorInfoField, false)?.file?.path ===
+			trackedTask.path
 		) {
-			const line = view.state.doc.line(lineNumber);
-			const taskLine = TaskLine.from(line.text);
-			if (
-				taskLine?.taskName === trackedTaskName &&
-				!markdown.isLineInCodeBlock(lineNumber)
-			) {
+			const match = markdown.find(
+				trackedTask.name,
+				trackedTask.occurrence,
+			);
+			if (match) {
+				const line = view.state.doc.line(match.index + 1);
 				builder.add(line.from, line.from, taskLineHighlightDecoration);
-				return builder.finish();
 			}
 		}
 		return builder.finish();
@@ -102,7 +101,7 @@ export class TaskLineHighlighter {
 	}
 
 	public createExtension(): Extension {
-		const getTrackedTaskName = this.taskTracker.getTrackedTaskName.bind(
+		const getTrackedTask = this.taskTracker.getTrackedTask.bind(
 			this.taskTracker,
 		);
 		const isHighlightEnabled = this.isHighlightEnabled.bind(this);
@@ -115,7 +114,7 @@ export class TaskLineHighlighter {
 				constructor(view: EditorView) {
 					this.decorations = buildDecorations(
 						view,
-						getTrackedTaskName(),
+						getTrackedTask(),
 						isHighlightEnabled(),
 					);
 					onEditorUpdate();
@@ -124,7 +123,7 @@ export class TaskLineHighlighter {
 				update(update: ViewUpdate): void {
 					this.decorations = buildDecorations(
 						update.view,
-						getTrackedTaskName(),
+						getTrackedTask(),
 						isHighlightEnabled(),
 					);
 					if (update.selectionSet || update.docChanged) {
