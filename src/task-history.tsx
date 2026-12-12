@@ -33,11 +33,17 @@ const groupByDay = (events: IntervalTimerEventRecord[]) => {
 		return day;
 	};
 
-	let start: Date | null = null;
+	let started: IntervalTimerEventRecord | null = null;
 	for (const event of events) {
 		const { occurredAt, state, type } = event;
-		if (start && state === "focus" && type !== "timer-started") {
-			let cursor = new Date(start);
+		if (
+			started &&
+			event.task &&
+			started.isFor(event.task) &&
+			state === "focus" &&
+			type !== "timer-started"
+		) {
+			let cursor = new Date(started.occurredAt);
 			while (cursor < occurredAt) {
 				const day = dayAt(cursor);
 				const next = new Date(cursor);
@@ -50,8 +56,7 @@ const groupByDay = (events: IntervalTimerEventRecord[]) => {
 			}
 		}
 		dayAt(occurredAt).events.push(event);
-		start =
-			type === "timer-started" && state === "focus" ? occurredAt : null;
+		started = type === "timer-started" && state === "focus" ? event : null;
 	}
 	return [...days.values()].reverse();
 };
@@ -103,8 +108,10 @@ const Timeline = ({ periods }: { periods: Day["periods"] }) => (
 
 export const TaskHistory = ({
 	events,
+	showTasks = false,
 }: {
 	events: IntervalTimerEventRecord[];
+	showTasks?: boolean;
 }) => {
 	const days = groupByDay(events);
 	const total = days.reduce((sum, day) => sum + day.focusMs, 0);
@@ -158,6 +165,13 @@ export const TaskHistory = ({
 							</time>
 							<span>
 								{eventLabel(event.type)} ({event.state})
+								{showTasks && event.task && (
+									<span class="interval-timer-task-history-name">
+										{event.task.name}
+										{event.task.occurrence > 1 &&
+											` #${event.task.occurrence}`}
+									</span>
+								)}
 							</span>
 						</div>
 					))}

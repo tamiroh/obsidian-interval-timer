@@ -113,3 +113,9 @@
 .interval-timer-task-history-event time {
 	color: var(--text-muted);
 }
+
+.interval-timer-task-history-name {
+	display: block;
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}

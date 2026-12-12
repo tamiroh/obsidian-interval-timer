@@ -63,10 +63,17 @@ export const registerCommands = (
 		id: "view-task-events",
 		name: "View task events",
 		checkCallback: (checking) => {
-			const task = taskTracker.getTaskReferenceFromActiveLine();
-			if (task === null) return false;
+			const { workspace } = plugin.app;
+			const file = workspace.getActiveFile();
+			if (file?.extension !== "md" || !workspace.activeEditor?.editor)
+				return false;
 			if (!checking) {
-				new TaskEventModal(plugin.app, task, eventStore).open();
+				const task = taskTracker.getTaskReferenceFromActiveLine();
+				new TaskEventModal(
+					plugin.app,
+					task ?? file.path,
+					eventStore,
+				).open();
 			}
 			return true;
 		},

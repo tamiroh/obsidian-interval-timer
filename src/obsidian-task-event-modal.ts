@@ -6,27 +6,31 @@ import { TaskHistory } from "./task-history";
 import type { TaskReference } from "./obsidian-task-tracker";
 
 export class TaskEventModal extends Modal {
-	private readonly task: TaskReference;
+	private readonly target: TaskReference | string;
 
 	private readonly eventStore: EventStore<IntervalTimerEventRecord>;
 
 	constructor(
 		app: App,
-		task: TaskReference,
+		target: TaskReference | string,
 		eventStore: EventStore<IntervalTimerEventRecord>,
 	) {
 		super(app);
-		this.task = task;
+		this.target = target;
 		this.eventStore = eventStore;
 	}
 
 	public override onOpen(): void {
-		this.setTitle(`Timer events: ${this.task.name}`);
+		const target = this.target;
+		const isNote = typeof target === "string";
+		this.setTitle(`Timer events: ${isNote ? target : target.name}`);
 		this.eventStore
 			.find()
 			.then((records) => {
 				const events = records.filter((record) =>
-					record.isFor(this.task),
+					isNote
+						? record.task?.path === target
+						: record.isFor(target),
 				);
 				if (events.length === 0) {
 					this.contentEl.createEl("p", {
@@ -34,7 +38,10 @@ export class TaskEventModal extends Modal {
 					});
 					return;
 				}
-				render(h(TaskHistory, { events }), this.contentEl);
+				render(
+					h(TaskHistory, { events, showTasks: isNote }),
+					this.contentEl,
+				);
 			})
 			.catch((error: unknown) => {
 				console.error(
