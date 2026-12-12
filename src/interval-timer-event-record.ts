@@ -1,3 +1,4 @@
+import type { TaskReference } from "./task-management-file";
 import { match, P } from "ts-pattern";
 import * as v from "valibot";
 import {
@@ -17,11 +18,6 @@ export const intervalTimerEventRecordTypes = [
 export type IntervalTimerEventRecordType =
 	(typeof intervalTimerEventRecordTypes)[number];
 
-export type IntervalTimerEventTask = {
-	name: string;
-	path: string;
-};
-
 const recordSchema = v.object({
 	occurredAt: v.pipe(
 		v.string(),
@@ -30,7 +26,17 @@ const recordSchema = v.object({
 	),
 	type: v.picklist(intervalTimerEventRecordTypes),
 	state: v.picklist(intervalTimerStates),
-	task: v.nullable(v.object({ name: v.string(), path: v.string() })),
+	task: v.nullable(
+		v.object({
+			name: v.string(),
+			path: v.string(),
+			occurrence: v.optional(
+				v.pipe(v.number(), v.integer(), v.minValue(1)),
+				1,
+			),
+			progress: v.optional(v.nullable(v.string()), null),
+		}),
+	),
 });
 
 export class IntervalTimerEventRecord {
@@ -40,13 +46,13 @@ export class IntervalTimerEventRecord {
 
 	public readonly state: IntervalTimerState;
 
-	public readonly task: IntervalTimerEventTask | null;
+	public readonly task: TaskReference | null;
 
 	private constructor(
 		occurredAt: Date,
 		type: IntervalTimerEventRecordType,
 		state: IntervalTimerState,
-		task: IntervalTimerEventTask | null,
+		task: TaskReference | null,
 	) {
 		this.occurredAt = occurredAt;
 		this.type = type;
@@ -56,7 +62,7 @@ export class IntervalTimerEventRecord {
 
 	public static from(
 		event: IntervalTimerEvent,
-		task: IntervalTimerEventTask | null,
+		task: TaskReference | null,
 	): IntervalTimerEventRecord | null {
 		return match(event)
 			.with(
@@ -103,15 +109,19 @@ export class IntervalTimerEventRecord {
 		return new IntervalTimerEventRecord(occurredAt, type, state, task);
 	}
 
-	public isFor(task: IntervalTimerEventTask): boolean {
-		return this.task?.name === task.name && this.task.path === task.path;
+	public isFor(task: TaskReference): boolean {
+		return (
+			this.task?.name === task.name &&
+			this.task.path === task.path &&
+			this.task.occurrence === task.occurrence
+		);
 	}
 
 	public toJSON(): {
 		occurredAt: string;
 		type: IntervalTimerEventRecordType;
 		state: IntervalTimerState;
-		task: IntervalTimerEventTask | null;
+		task: TaskReference | null;
 	} {
 		return {
 			occurredAt: this.occurredAt.toISOString(),
