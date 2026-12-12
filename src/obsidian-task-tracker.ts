@@ -1,6 +1,6 @@
 import type { App } from "obsidian";
 import { type KeyValueStore } from "./key-value-store";
-import { type TaskLocator, TaskManagementFile } from "./task-management-file";
+import { type TaskReference, TaskManagementFile } from "./task-management-file";
 import { TaskLine } from "./task-line";
 import { Markdown } from "./markdown";
 import { err, ok, type Result } from "./result";
@@ -16,9 +16,7 @@ export type IncrementTrackedTaskResult = Result<
 	"tracked_task_not_found" | "tracked_file_not_found" | "task_not_found"
 >;
 
-export type TaskReference = TaskLocator & {
-	path: string;
-};
+export type { TaskReference } from "./task-management-file";
 
 export class TaskTracker {
 	private readonly app: App;

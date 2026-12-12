@@ -112,6 +112,10 @@ export class Modal implements Pick<
 		this.contentEl = document.createElement("div");
 	}
 
+	public setTitle(_title: string): this {
+		return this;
+	}
+
 	public open(): void {
 		this.onOpen();
 	}
