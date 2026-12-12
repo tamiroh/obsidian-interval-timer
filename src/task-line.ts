@@ -23,6 +23,14 @@ export class TaskLine {
 		this.estimatedIntervals = estimatedIntervals;
 	}
 
+	public get progressText(): string {
+		const completed =
+			this.carriedOverIntervals === null
+				? String(this.completedIntervals)
+				: `${this.carriedOverIntervals},${this.completedIntervals}`;
+		return `${completed}/${this.estimatedIntervals}`;
+	}
+
 	public static from(line: string): TaskLine | null {
 		const match =
 			/^(\s*-\s\[\s\]\s+)(.*?)\s+(\d+)(?:\s*,\s*(\d+))?\s*\/\s*(\d+)\s*$/.exec(
@@ -65,10 +73,6 @@ export class TaskLine {
 	}
 
 	public toString(): string {
-		const progressText =
-			this.carriedOverIntervals === null
-				? String(this.completedIntervals)
-				: `${this.carriedOverIntervals},${this.completedIntervals}`;
-		return `${this.prefix}${this.taskName} ${progressText}/${this.estimatedIntervals}`;
+		return `${this.prefix}${this.taskName} ${this.progressText}`;
 	}
 }

@@ -8,7 +8,11 @@ describe("TaskManagementFile", () => {
 - [ ] test code 0/2`,
 		);
 
-		const updated = file.toIncremented("write docs");
+		const updated = file.toIncremented({
+			name: "write docs",
+			occurrence: 1,
+			progress: null,
+		});
 
 		expect(updated?.toContent()).toBe(
 			`- [ ] write docs 2/3
@@ -19,7 +23,13 @@ describe("TaskManagementFile", () => {
 	it("returns null when target task does not exist", () => {
 		const file = new TaskManagementFile("- [ ] write docs 1/3");
 
-		expect(file.toIncremented("unknown task")).toBeNull();
+		expect(
+			file.toIncremented({
+				name: "unknown task",
+				occurrence: 1,
+				progress: null,
+			}),
+		).toBeNull();
 	});
 
 	it("increments the first match when task names are duplicated", () => {
@@ -28,7 +38,11 @@ describe("TaskManagementFile", () => {
 - [ ] write docs 2/3`,
 		);
 
-		const updated = file.toIncremented("write docs");
+		const updated = file.toIncremented({
+			name: "write docs",
+			occurrence: 1,
+			progress: null,
+		});
 
 		expect(updated?.toContent()).toBe(
 			`- [ ] write docs 2/3
@@ -42,7 +56,11 @@ describe("TaskManagementFile", () => {
 	- [ ] child task 1/4`,
 		);
 
-		const updated = file.toIncremented("child task");
+		const updated = file.toIncremented({
+			name: "child task",
+			occurrence: 1,
+			progress: null,
+		});
 
 		expect(updated?.toContent()).toBe(
 			`- [ ] parent task 0/1
@@ -53,7 +71,11 @@ describe("TaskManagementFile", () => {
 	it("increments completed intervals while preserving carried-over intervals", () => {
 		const file = new TaskManagementFile("- [ ] write docs 2,1/6");
 
-		const updated = file.toIncremented("write docs");
+		const updated = file.toIncremented({
+			name: "write docs",
+			occurrence: 1,
+			progress: null,
+		});
 
 		expect(updated?.toContent()).toBe("- [ ] write docs 2,2/6");
 	});
@@ -75,7 +97,11 @@ Some free text paragraph.
 - [ ] test code 0/2`,
 		);
 
-		const updated = file.toIncremented("write docs");
+		const updated = file.toIncremented({
+			name: "write docs",
+			occurrence: 1,
+			progress: null,
+		});
 
 		expect(updated?.toContent()).toBe(
 			`# Daily Notes
@@ -104,7 +130,13 @@ Some free text paragraph.
 				`${openingFence}\n- [ ] example task 0/3\n${closingFence}`,
 			);
 
-			expect(file.toIncremented("example task")).toBeNull();
+			expect(
+				file.toIncremented({
+					name: "example task",
+					occurrence: 1,
+					progress: null,
+				}),
+			).toBeNull();
 		},
 	);
 
@@ -116,7 +148,15 @@ Some free text paragraph.
 - [ ] example task 1/3`,
 		);
 
-		expect(file.toIncremented("example task")?.toContent()).toBe(
+		expect(
+			file
+				.toIncremented({
+					name: "example task",
+					occurrence: 1,
+					progress: null,
+				})
+				?.toContent(),
+		).toBe(
 			`   \`\`\`md
 - [ ] example task 0/3
    \`\`\`
@@ -132,6 +172,12 @@ Some free text paragraph.
 - [ ] example task 1/3`,
 		);
 
-		expect(file.toIncremented("example task")).toBeNull();
+		expect(
+			file.toIncremented({
+				name: "example task",
+				occurrence: 1,
+				progress: null,
+			}),
+		).toBeNull();
 	});
 });

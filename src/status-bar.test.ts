@@ -52,11 +52,11 @@ describe("StatusBar", () => {
 		expect(within(el).getByTestId("status-bar-compact")).toHaveTextContent(
 			"2/4 07:05",
 		);
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByTestId("popover-clock-time"),
-			).toHaveTextContent("07:05"),
-		);
+			).toHaveTextContent("07:05");
+		});
 	});
 
 	it("shows a negative sign in the compact view while counting past zero", async () => {
@@ -93,11 +93,11 @@ describe("StatusBar", () => {
 
 		// Assert
 		expect(el).toHaveClass("interval-timer-status-bar-break");
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(within(el).getByRole("group")).toHaveClass(
 				"interval-timer-popover-break",
-			),
-		);
+			);
+		});
 	});
 
 	it("visualizes the remaining proportion", async () => {
@@ -121,13 +121,13 @@ describe("StatusBar", () => {
 		);
 
 		// Assert
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByTestId(
 					"popover-clock-value",
 				) as unknown as SVGElement,
-			).toHaveStyle({ strokeDashoffset: "-40" }),
-		);
+			).toHaveStyle({ strokeDashoffset: "-40" });
+		});
 	});
 
 	it("shows the separator as running while the timer is running", async () => {
@@ -147,11 +147,11 @@ describe("StatusBar", () => {
 		expect(within(el).getByTestId("status-bar-separator")).toHaveClass(
 			"interval-timer-status-bar-time-separator-running",
 		);
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(
 				within(el).getByTestId("popover-clock-time"),
-			).toHaveTextContent("01:00"),
-		);
+			).toHaveTextContent("01:00");
+		});
 	});
 
 	it("does not show the separator as running once the timer is paused", async () => {

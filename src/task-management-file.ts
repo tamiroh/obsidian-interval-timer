@@ -1,9 +1,15 @@
 import { TaskLine } from "./task-line";
 import { Markdown } from "./markdown";
 
+export type TaskLocator = {
+	name: string;
+	occurrence: number;
+	progress: string | null;
+};
+
 export class TaskManagementFile extends Markdown {
-	public toIncremented(taskName: string): TaskManagementFile | null {
-		const target = this.find(taskName);
+	public toIncremented(locator: TaskLocator): TaskManagementFile | null {
+		const target = this.find(locator);
 		if (target == null) {
 			return null;
 		}
@@ -20,21 +26,39 @@ export class TaskManagementFile extends Markdown {
 		);
 	}
 
-	private find(
-		taskName: string,
-	): { index: number; taskLine: TaskLine } | null {
-		for (let i = 0; i < this.lines.length; i += 1) {
-			const candidateLine = this.lines[i];
-			const candidateTask =
-				candidateLine == null ? null : TaskLine.from(candidateLine);
+	public getOccurrence(taskName: string, lineIndex: number): number | null {
+		for (const match of this.matches(taskName)) {
+			if (match.index === lineIndex) return match.occurrence;
+			if (match.index > lineIndex) break;
+		}
+		return null;
+	}
+
+	public find({
+		name,
+		occurrence,
+		progress,
+	}: TaskLocator): { index: number; taskLine: TaskLine } | null {
+		for (const match of this.matches(name)) {
+			if (match.occurrence !== occurrence) continue;
+			if (progress != null && match.taskLine.progressText !== progress)
+				return null;
+			return match;
+		}
+		return null;
+	}
+
+	private *matches(taskName: string) {
+		let occurrence = 0;
+		for (const [index, line] of this.lines.entries()) {
+			const taskLine = TaskLine.from(line);
 			if (
-				candidateTask?.taskName === taskName &&
-				!this.isLineInCodeBlock(i + 1)
+				taskLine?.taskName === taskName &&
+				!this.isLineInCodeBlock(index + 1)
 			) {
-				return { index: i, taskLine: candidateTask };
+				occurrence += 1;
+				yield { index, taskLine, occurrence };
 			}
 		}
-
-		return null;
 	}
 }

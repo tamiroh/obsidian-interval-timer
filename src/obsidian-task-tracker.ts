@@ -1,6 +1,6 @@
 import type { App } from "obsidian";
 import { type KeyValueStore } from "./key-value-store";
-import { TaskManagementFile } from "./task-management-file";
+import { type TaskLocator, TaskManagementFile } from "./task-management-file";
 import { TaskLine } from "./task-line";
 import { Markdown } from "./markdown";
 import { err, ok, type Result } from "./result";
@@ -16,8 +16,7 @@ export type IncrementTrackedTaskResult = Result<
 	"tracked_task_not_found" | "tracked_file_not_found" | "task_not_found"
 >;
 
-export type TaskReference = {
-	name: string;
+export type TaskReference = TaskLocator & {
 	path: string;
 };
 
@@ -47,6 +46,8 @@ export class TaskTracker {
 	public trackTask(task: TaskReference): void {
 		this.keyValueStore.set("current-task-name", task.name);
 		this.keyValueStore.set("current-task-path", task.path);
+		this.keyValueStore.set("current-task-occurrence", task.occurrence);
+		this.keyValueStore.set("current-task-progress", task.progress);
 	}
 
 	public getTaskNameFromActiveLine(): string | null {
@@ -65,16 +66,23 @@ export class TaskTracker {
 		return taskLineOnCursor.taskName;
 	}
 
-	public async incrementTrackedTask(): Promise<IncrementTrackedTaskResult> {
-		const name = this.keyValueStore.get("current-task-name")?.as("string");
-		const filePath = this.keyValueStore
-			.get("current-task-path")
-			?.as("string");
-		if (isBlank(name) || isBlank(filePath)) {
-			return err("tracked_task_not_found");
-		}
+	public getTrackedTask(): TaskReference | null {
+		const name = this.getTrackedTaskName();
+		const path = this.keyValueStore.get("current-task-path")?.as("string");
+		if (isBlank(name) || isBlank(path)) return null;
+		const occurrence =
+			this.keyValueStore.get("current-task-occurrence")?.as("number") ??
+			1;
+		const progress =
+			this.keyValueStore.get("current-task-progress")?.as("string") ??
+			null;
+		return { name, path, occurrence, progress };
+	}
 
-		const file = this.app.vault.getFileByPath(filePath);
+	public async incrementTrackedTask(): Promise<IncrementTrackedTaskResult> {
+		const task = this.getTrackedTask();
+		if (!task) return err("tracked_task_not_found");
+		const file = this.app.vault.getFileByPath(task.path);
 		if (file === null) {
 			return err("tracked_file_not_found");
 		}
@@ -82,7 +90,7 @@ export class TaskTracker {
 		let result: IncrementTrackedTaskResult = err("task_not_found");
 		await this.app.vault.process(file, (content) => {
 			const incremented = new TaskManagementFile(content).toIncremented(
-				name,
+				task,
 			);
 			if (!incremented) return content;
 
@@ -96,6 +104,8 @@ export class TaskTracker {
 	public untrack(): void {
 		this.keyValueStore.delete("current-task-name");
 		this.keyValueStore.delete("current-task-path");
+		this.keyValueStore.delete("current-task-occurrence");
+		this.keyValueStore.delete("current-task-progress");
 	}
 
 	public getTrackedTaskName(): string | null {
@@ -117,9 +127,18 @@ export class TaskTracker {
 		const path = this.app.workspace.getActiveFile()?.path;
 		if (isBlank(path)) return err("active_file_not_found");
 
-		const name = this.getTaskNameFromActiveLine();
-		if (isBlank(name)) return err("task_not_found");
+		const editor = this.app.workspace.activeEditor?.editor;
+		if (!editor) return err("task_not_found");
+		const line = editor.getCursor().line;
+		const taskLine = TaskLine.from(editor.getLine(line));
+		if (!taskLine || isBlank(taskLine.taskName))
+			return err("task_not_found");
 
-		return ok({ name, path });
+		const name = taskLine.taskName;
+		const occurrence = new TaskManagementFile(
+			editor.getValue(),
+		).getOccurrence(name, line);
+		if (occurrence === null) return err("task_not_found");
+		return ok({ name, path, occurrence, progress: taskLine.progressText });
 	}
 }
