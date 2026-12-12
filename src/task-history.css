@@ -1,0 +1,115 @@
+.interval-timer-task-history {
+	font-size: var(--font-ui-small);
+	font-variant-numeric: tabular-nums;
+}
+
+.interval-timer-task-history-stats {
+	display: flex;
+	gap: 8px;
+	justify-content: space-around;
+	padding: 16px 8px;
+	margin-bottom: 18px;
+	color: var(--text-muted);
+	text-align: center;
+	background: var(--background-secondary);
+	border-radius: var(--radius-m);
+}
+
+.interval-timer-task-history-stats strong {
+	display: block;
+	margin-top: 4px;
+	font-size: var(--font-ui-large);
+	color: var(--text-normal);
+}
+
+.interval-timer-task-history details {
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.interval-timer-task-history summary {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 6px;
+	align-items: center;
+	padding: 10px 4px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.interval-timer-task-history summary > span:first-child::before {
+	display: inline-block;
+	margin-right: 6px;
+	color: var(--text-muted);
+	content: "›";
+}
+
+.interval-timer-task-history details[open] summary > span:first-child::before {
+	transform: rotate(90deg);
+}
+
+.interval-timer-task-history summary:hover {
+	background: var(--background-modifier-hover);
+}
+
+.interval-timer-task-history summary > strong {
+	font-weight: var(--font-medium);
+}
+
+.interval-timer-task-history-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 6px 4px;
+	background: var(--background-primary);
+}
+
+.interval-timer-task-history-axis {
+	display: grid;
+	grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+	margin-top: 8px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	text-align: center;
+}
+
+.interval-timer-task-history-axis > :first-child {
+	text-align: left;
+}
+
+.interval-timer-task-history-axis > :last-child {
+	text-align: right;
+}
+
+.interval-timer-task-history-track {
+	position: relative;
+	grid-column: 1 / -1;
+	height: 14px;
+	overflow: hidden;
+	background: repeating-linear-gradient(
+			to right,
+			transparent 0,
+			transparent calc(25% - 1px),
+			var(--text-faint) calc(25% - 1px),
+			var(--text-faint) 25%
+		)
+		var(--background-modifier-border);
+	border-radius: var(--radius-s);
+}
+
+.interval-timer-task-history-track span {
+	position: absolute;
+	top: 0;
+	min-width: 1px;
+	height: 100%;
+	background: var(--interval-timer-focus-color);
+}
+
+.interval-timer-task-history-event {
+	display: grid;
+	grid-template-columns: 9em 1fr;
+	padding: 4px 0 8px 16px;
+}
+
+.interval-timer-task-history-event time {
+	color: var(--text-muted);
+}

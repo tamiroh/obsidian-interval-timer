@@ -1,20 +1,9 @@
 import { type App, Modal, Notice } from "obsidian";
-import { match } from "ts-pattern";
+import { h, render } from "preact";
 import type { EventStore } from "./event-store";
-import type {
-	IntervalTimerEventRecord,
-	IntervalTimerEventRecordType,
-} from "./interval-timer-event-record";
+import type { IntervalTimerEventRecord } from "./interval-timer-event-record";
+import { TaskHistory } from "./task-history";
 import type { TaskReference } from "./obsidian-task-tracker";
-
-const eventLabel = (type: IntervalTimerEventRecordType): string =>
-	match(type)
-		.with("timer-started", () => "Started")
-		.with("timer-paused", () => "Paused")
-		.with("timer-reset", () => "Reset")
-		.with("interval-completed", () => "Completed")
-		.with("interval-skipped", () => "Skipped")
-		.exhaustive();
 
 export class TaskEventModal extends Modal {
 	private readonly task: TaskReference;
@@ -45,12 +34,7 @@ export class TaskEventModal extends Modal {
 					});
 					return;
 				}
-				const list = this.contentEl.createEl("ul");
-				[...events].reverse().forEach((event) => {
-					list.createEl("li", {
-						text: `${event.occurredAt.toLocaleString()} — ${eventLabel(event.type)} (${event.state})`,
-					});
-				});
+				render(h(TaskHistory, { events }), this.contentEl);
 			})
 			.catch((error: unknown) => {
 				console.error(
@@ -63,6 +47,7 @@ export class TaskEventModal extends Modal {
 	}
 
 	public override onClose(): void {
+		render(null, this.contentEl);
 		this.contentEl.empty();
 	}
 }
