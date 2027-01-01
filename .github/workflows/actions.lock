@@ -18,7 +18,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'release-drafter/release-drafter@v7.11.0'
-        - 'stefanzweifel/git-auto-commit-action@v7.2.1'
+        - 'stefanzweifel/git-auto-commit-action@v7.3.1'
 dependencies:
     'actions/attest@v4.2.2':
         ref: 'v4.2.2'
@@ -57,8 +57,8 @@ dependencies:
         commit: 'sha1-d1a19e60e81a7e650d00a7de9277f87e439117ea'
         owner_id: 58292376
         repo_id: 139022359
-    'stefanzweifel/git-auto-commit-action@v7.2.1':
-        ref: 'v7.2.1'
-        commit: 'sha1-d0b01107b5db882071f96de5dd4b54961ea93f4c'
+    'stefanzweifel/git-auto-commit-action@v7.3.1':
+        ref: 'v7.3.1'
+        commit: 'sha1-ba8f12b1ba51822476f48735ae8e6308bd9f8be6'
         owner_id: 1080923
         repo_id: 191163758
