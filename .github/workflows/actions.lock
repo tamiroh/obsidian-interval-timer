@@ -12,12 +12,12 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/pr-auto-assign.yml': []
     '.github/workflows/release-drafter.yml':
-        - 'release-drafter/release-drafter@v7.11.0'
+        - 'release-drafter/release-drafter@v8.1.0'
     '.github/workflows/release.yml':
         - 'actions/attest@v4.2.2'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'release-drafter/release-drafter@v7.11.0'
+        - 'release-drafter/release-drafter@v8.1.0'
         - 'stefanzweifel/git-auto-commit-action@v7.3.1'
 dependencies:
     'actions/attest@v4.2.2':
@@ -52,9 +52,9 @@ dependencies:
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
-    'release-drafter/release-drafter@v7.11.0':
-        ref: 'v7.11.0'
-        commit: 'sha1-d1a19e60e81a7e650d00a7de9277f87e439117ea'
+    'release-drafter/release-drafter@v8.1.0':
+        ref: 'v8.1.0'
+        commit: 'sha1-a8c0645c9a394340fc4c35b945a4c5d227fd82da'
         owner_id: 58292376
         repo_id: 139022359
     'stefanzweifel/git-auto-commit-action@v7.3.1':
