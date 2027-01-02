@@ -8,6 +8,7 @@ workflows:
         - 'actions/setup-go@v7.1.0'
         - 'actions/setup-node@v7.2.0'
         - 'codecov/codecov-action@v7.2.0'
+    '.github/workflows/dependabot-label-cleanup.yml': []
     '.github/workflows/label-checker.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/pr-auto-assign.yml': []
