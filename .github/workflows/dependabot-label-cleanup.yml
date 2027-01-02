@@ -1,23 +1,41 @@
 name: Dependabot Label Cleanup
 on:
-    pull_request_target:
-        types: [labeled]
+    workflow_run:
+        workflows: ["Label Checker"]
+        types: [completed]
 permissions: {}
 jobs:
     remove-version-label:
         if: >-
-            github.event.pull_request.user.login == 'dependabot[bot]' &&
-            github.actor == 'dependabot[bot]' &&
-            contains(fromJSON('["major", "minor", "patch"]'), github.event.label.name)
+            github.event.workflow_run.event == 'pull_request' &&
+            github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+            github.event.workflow_run.head_repository.full_name == github.repository
+        concurrency: dependabot-label-cleanup-${{ github.event.workflow_run.head_sha }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
             pull-requests: write
         steps:
-            - name: Remove the version label added by Dependabot
+            - name: Remove version labels added by Dependabot
+              shell: bash
               env:
                   GH_TOKEN: ${{ github.token }}
                   GH_REPO: ${{ github.repository }}
-                  PR_NUMBER: ${{ github.event.pull_request.number }}
-                  LABEL: ${{ github.event.label.name }}
-              run: gh api --silent --method DELETE "repos/$GH_REPO/issues/$PR_NUMBER/labels/$LABEL"
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  pr=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/pulls" | jq -r '
+                    .[] | select(.state == "open" and .user.login == "dependabot[bot]" and .head.sha == env.HEAD_SHA) | .number
+                  ')
+                  [[ "$pr" =~ ^[0-9]+$ ]] || exit 0
+
+                  issue="repos/$GH_REPO/issues/$pr"
+                  labels=$(gh api --paginate --slurp "$issue/events" | jq -r '
+                    [.[][] | select(.event == "labeled" or .event == "unlabeled")
+                      | select(.label.name | IN("major", "minor", "patch"))]
+                    | group_by(.label.name)[] | last
+                    | select(.event == "labeled" and .actor.login == "dependabot[bot]")
+                    | .label.name
+                  ')
+                  for label in $labels; do
+                    gh api --silent --method DELETE "$issue/labels/$label"
+                  done
