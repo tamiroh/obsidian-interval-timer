@@ -7,6 +7,10 @@ export type TaskLocator = {
 	progress: string | null;
 };
 
+export type TaskReference = TaskLocator & {
+	path: string;
+};
+
 export class TaskManagementFile extends Markdown {
 	public toIncremented(locator: TaskLocator): TaskManagementFile | null {
 		const target = this.find(locator);
