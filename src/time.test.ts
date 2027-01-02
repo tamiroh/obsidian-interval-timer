@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as t from "./time";
 
@@ -37,7 +37,7 @@ const totalSecondsUpperBound = t.minutesUpperBound * t.secondsUpperBound;
 
 describe("fromSeconds", () => {
 	it("should break a non-negative second count into minutes and seconds", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.integer({ min: 0, max: totalSecondsUpperBound - 1 }),
 				(seconds) => {
@@ -52,7 +52,7 @@ describe("fromSeconds", () => {
 	});
 
 	it("should break a negative second count into minutes and seconds", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: totalSecondsUpperBound - 1 }),
 				(seconds) => {
@@ -67,7 +67,7 @@ describe("fromSeconds", () => {
 	});
 
 	it("should return null once minutes overflow, in either direction", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.integer({ min: totalSecondsUpperBound, max: 10_000_000 }),
 				fc.constantFrom(1, -1),
@@ -88,7 +88,7 @@ describe("isNegative", () => {
 
 describe("parseMinutes", () => {
 	it("should parse every in-range integer, as a number or a numeric string", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.integer({ min: 0, max: t.minutesUpperBound - 1 }),
 				(minutes) => {
@@ -100,7 +100,7 @@ describe("parseMinutes", () => {
 	});
 
 	it("should reject out-of-range or non-integer numbers", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.oneof(
 					fc.integer({ max: -1 }),
@@ -123,7 +123,7 @@ describe("parseMinutes", () => {
 
 describe("parseSeconds", () => {
 	it("should parse every in-range integer, as a number or a numeric string", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.integer({ min: 0, max: t.secondsUpperBound - 1 }),
 				(seconds) => {
@@ -135,7 +135,7 @@ describe("parseSeconds", () => {
 	});
 
 	it("should reject out-of-range or non-integer numbers", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.oneof(
 					fc.integer({ max: -1 }),
@@ -158,7 +158,7 @@ describe("parseSeconds", () => {
 
 describe("parseDurationMinutes", () => {
 	it("should parse every in-range positive integer, as a number or a numeric string", () => {
-		fc.assert(
+		return fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: t.minutesUpperBound - 1 }),
 				(minutes) => {
